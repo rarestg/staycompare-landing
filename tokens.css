@@ -1,0 +1,75 @@
+:root {
+  --color-paper: oklch(97% 0.012 95);
+  --color-paper-2: oklch(94% 0.016 95);
+  --color-ink: oklch(20% 0.012 250);
+  --color-ink-soft: oklch(38% 0.012 250);
+  --color-rule: oklch(80% 0.024 95);
+  --color-rule-strong: oklch(62% 0.028 95);
+  --color-accent: oklch(86% 0.18 95);
+  --color-accent-ink: oklch(20% 0.012 250);
+  --color-accent-deep: oklch(66% 0.16 95);
+  --color-accent-soft: oklch(93% 0.085 95);
+  --color-accent-2: oklch(72% 0.16 235);
+  --color-accent-2-ink: oklch(18% 0.012 250);
+  --color-accent-2-soft: oklch(93% 0.055 235);
+  --color-accent-3: oklch(76% 0.18 18);
+  --color-accent-3-ink: oklch(18% 0.012 250);
+  --color-accent-3-soft: oklch(94% 0.052 18);
+  --color-error: oklch(56% 0.18 18);
+  --color-mint: oklch(80% 0.16 150);
+  --color-mint-ink: oklch(18% 0.012 250);
+  --color-mint-soft: oklch(94% 0.045 150);
+  --color-success: oklch(55% 0.14 150);
+  --color-focus: oklch(43% 0.17 260);
+  --color-hatch: oklch(82% 0.035 250);
+  --color-slot-label: oklch(28% 0.025 250);
+
+  --font-display: "Plus Jakarta Sans", "Arial Rounded MT Bold", ui-rounded, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Arial Rounded MT Bold", ui-rounded, sans-serif;
+  --font-label: "JetBrains Mono", ui-monospace, monospace;
+
+  --text-xs: 0.75rem;
+  --text-base: 1rem;
+  --text-md: 1.25rem;
+  --text-xl: clamp(1.9rem, 4vw, 3.5rem);
+  --text-display-s: clamp(2.65rem, 4vw + 0.5rem, 4.5rem);
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+
+  --rule-hair: 1px;
+  --rule-medium: 2px;
+  --rule-heavy: 3px;
+  --radius-sm: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-card-lg: 1.75rem;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1rem 2rem -1.5rem oklch(20% 0.012 250 / 0.32);
+  --shadow-card-raised: 0 1.5rem 2.5rem -1.75rem oklch(20% 0.012 250 / 0.38);
+  --shadow-button: 0 0.25rem 0 0 var(--color-accent-deep), 0 0.5rem 0.9rem -0.4rem oklch(66% 0.16 95 / 0.5);
+  --shadow-button-active: 0 0.0625rem 0 0 var(--color-accent-deep), 0 0.2rem 0.5rem -0.25rem oklch(66% 0.16 95 / 0.44);
+
+  --page-max: 78rem;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  --header-height: 4.5rem;
+  --touch-target: 2.75rem;
+  --slot-hero: clamp(22rem, 44vw, 30rem);
+  --slot-feature: clamp(17rem, 36vw, 28rem);
+  --slot-crop: 12rem;
+
+  --z-raised: 10;
+  --z-sticky: 200;
+}

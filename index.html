@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta
+      name="description"
+      content="Drop in your Airbnb links, organize every stop, and give friends one place to compare and vote."
+    >
+    <title>StayCompare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="landing.css">
+    <script>document.documentElement.classList.add("has-js")</script>
+  </head>
+  <body>
+    <header class="site-nav" aria-label="Site header">
+      <div class="site-nav__inner">
+        <a class="wordmark" href="#top" aria-label="StayCompare home">
+          <img class="wordmark__logo" src="compass.svg" alt="" width="24" height="24">
+          <span>StayCompare</span>
+        </a>
+        <nav class="site-nav__center" aria-label="Primary navigation">
+          <a class="nav-link" href="#how-it-works">How it works</a>
+          <a class="nav-link" href="#what-friends-see">What friends see</a>
+        </nav>
+        <a class="btn btn--small site-nav__cta" href="#start">Start a trip</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="section hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <h1 id="hero-title">For the friend who somehow became Head of Airbnbs.</h1>
+          <p class="lede">
+            Drop in your Airbnb links. StayCompare pulls in the photos and prices and keeps
+            every stop organized in one trip board. Send friends one link to compare and vote.
+            You’ll see where the group stands and make the call.
+          </p>
+          <a class="btn btn--large" href="#start">Start a trip</a>
+        </div>
+
+        <div
+          class="hero__proof"
+          role="group"
+          aria-label="Scattered trip planning gathering into one board"
+        >
+          <span class="source-slip source-slip--tabs" aria-hidden="true">Airbnb tabs</span>
+          <span class="source-slip source-slip--sheet" aria-hidden="true">Spreadsheet links</span>
+          <span class="source-slip source-slip--chat" aria-hidden="true">Group chat</span>
+          <figure
+            class="screenshot-slot screenshot-slot--hero"
+            role="img"
+            aria-label="Product screenshot placeholder for the organizer trip board with multiple stops and participant comparison"
+          >
+            <figcaption class="slot-label">
+              <span>Product screenshot slot</span>
+              Organizer workbench: trip board with multiple stops, shortlist, pricing, vote status, and participant comparison
+            </figcaption>
+          </figure>
+          <span class="board-stamp" aria-hidden="true">One shared trip board</span>
+        </div>
+      </section>
+
+      <section class="section section--tight back-office" aria-labelledby="back-office-title">
+        <div class="section-head section-head--wide">
+          <h2 id="back-office-title">Every group trip needs a back office. 💼</h2>
+          <p>
+            The Airbnbs are in your tabs. The links are in a spreadsheet. Opinions are somewhere
+            in the group chat. Meanwhile, you’re splitting the price six ways, Googling
+            neighborhoods, and trying to remember which one had the indoor hot tub.
+          </p>
+        </div>
+        <div class="sorting-table" aria-label="From scattered trip planning to one trip board">
+          <div class="sorting-table__mess">
+            <span>Airbnb tabs</span>
+            <span>Spreadsheet links</span>
+            <span>Group chat</span>
+          </div>
+          <span class="sorting-table__arrow" aria-hidden="true">→</span>
+          <div class="sorting-table__order">One trip board</div>
+        </div>
+        <blockquote>Jokes stay in the group chat. The trip gets decided here.</blockquote>
+      </section>
+
+      <section
+        class="section section--band section--pear how-it-works"
+        id="how-it-works"
+        aria-labelledby="how-title"
+      >
+        <div class="section__inner">
+          <div class="section-head">
+            <h2 id="how-title">
+              You’ve got the Airbnbs.<br />
+              They’ve got opinions.<br />
+              Put it to a vote. 🗳️
+            </h2>
+          </div>
+
+          <div class="workbench-flow">
+          <ol class="workbench-steps">
+            <li class="workbench-step">
+              <div class="workbench-step__copy">
+                <span class="step-number" aria-hidden="true">1</span>
+                <div>
+                  <h3>Bring the shortlist</h3>
+                  <p>
+                    Drop in an Airbnb link and StayCompare pulls in the photos, price, rooms,
+                    location, and details for you. That’s it.
+                  </p>
+                </div>
+              </div>
+              <figure
+                class="screenshot-slot screenshot-slot--crop"
+                role="img"
+                aria-label="Product screenshot placeholder for importing a shortlist"
+              >
+                <figcaption class="slot-label">
+                  <span>Product crop slot</span>
+                  Shortlist import
+                </figcaption>
+              </figure>
+            </li>
+            <li class="workbench-step workbench-step--cyan">
+              <div class="workbench-step__copy">
+                <span class="step-number" aria-hidden="true">2</span>
+                <div>
+                  <h3>Lay out the trip</h3>
+                  <p>
+                    You call the where and when. Group the Airbnbs in the running for each part,
+                    whether the trip sleeps in one place or changes addresses.
+                  </p>
+                </div>
+              </div>
+              <figure
+                class="screenshot-slot screenshot-slot--crop"
+                role="img"
+                aria-label="Product screenshot placeholder for trip stops and nights"
+              >
+                <figcaption class="slot-label">
+                  <span>Product crop slot</span>
+                  Trip stops and nights
+                </figcaption>
+              </figure>
+            </li>
+            <li class="workbench-step workbench-step--coral">
+              <div class="workbench-step__copy">
+                <span class="step-number" aria-hidden="true">3</span>
+                <div>
+                  <h3>Send in the voters</h3>
+                  <p>
+                    Your trip gets its own voting link. Drop it in the group chat. Friends say who
+                    they are, compare the Airbnbs, and vote.
+                  </p>
+                </div>
+              </div>
+              <figure
+                class="screenshot-slot screenshot-slot--crop"
+                role="img"
+                aria-label="Product screenshot placeholder for the participant voting link"
+              >
+                <figcaption class="slot-label">
+                  <span>Product crop slot</span>
+                  Voting link
+                </figcaption>
+              </figure>
+            </li>
+            <li class="workbench-step workbench-step--mint">
+              <div class="workbench-step__copy">
+                <span class="step-number" aria-hidden="true">4</span>
+                <div>
+                  <h3>Make the call</h3>
+                  <p>
+                    See the emerging favorite, signed notes, missing voters, and anything still
+                    blocking the decision. Lock the winners and share the final itinerary.
+                  </p>
+                </div>
+              </div>
+              <figure
+                class="screenshot-slot screenshot-slot--crop"
+                role="img"
+                aria-label="Product screenshot placeholder for locking winners and sharing the final itinerary"
+              >
+                <figcaption class="slot-label">
+                  <span>Product crop slot</span>
+                  Final itinerary
+                </figcaption>
+              </figure>
+            </li>
+          </ol>
+
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="section pairwise"
+        id="what-friends-see"
+        aria-labelledby="pairwise-title"
+      >
+        <div class="feature-split">
+          <div class="feature-split__copy">
+            <h2 id="pairwise-title">“Looks good.”<br />Ok…<br />Which One? 🤦‍♀️</h2>
+            <p>Let everyone be picky without making it a project.</p>
+            <p>
+              Friends choose between two stays at a time. You get past “looks good” and closer to a
+              place the group is excited to stay in.
+            </p>
+          </div>
+          <figure
+            class="screenshot-slot screenshot-slot--feature screenshot-slot--cyan"
+            role="img"
+            aria-label="Product screenshot placeholder for pairwise stay comparison"
+          >
+            <figcaption class="slot-label">
+              <span>Product screenshot slot</span>
+              Pairwise stay comparison with matching rooms, practical facts, and price per person
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section section--band section--cyan map-proof" aria-labelledby="map-title">
+        <div class="section__inner feature-split feature-split--reverse">
+          <div class="feature-split__copy">
+            <h2 id="map-title">Every stay is close to something. Pick the something. 📍</h2>
+            <p>
+              Add the venue, restaurant, hotel, attraction, airport, or Bass Pro Shops. Then see how
+              every Airbnb stacks up by distance and travel time.
+            </p>
+            <p class="supporting">
+              The listing says “great location.” Your map has follow-up questions.
+            </p>
+          </div>
+          <figure
+            class="screenshot-slot screenshot-slot--feature"
+            role="img"
+            aria-label="Product screenshot placeholder for the map and places of interest"
+          >
+            <figcaption class="slot-label">
+              <span>Product screenshot slot</span>
+              Shortlisted stays, places you added, distance, and travel time
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section price-proof" aria-labelledby="price-title">
+        <div class="feature-split">
+          <div class="feature-split__copy">
+            <h2 id="price-title">
+              Nice hot tub. Worth another $42 each?
+              <span class="inline-emoji" aria-label="money with wings">💸</span>
+            </h2>
+            <p>
+              Friends see their share and what the upgrade adds to the whole trip before choosing.
+              If the hot tub still wins, it earned it.
+            </p>
+            <p class="supporting">Every vote comes with the cost attached.</p>
+          </div>
+          <figure
+            class="screenshot-slot screenshot-slot--feature screenshot-slot--coral"
+            role="img"
+            aria-label="Product screenshot placeholder for a truthful price comparison"
+          >
+            <figcaption class="slot-label">
+              <span>Product screenshot slot</span>
+              Two genuine alternatives with total, fees, price per person, total trip cost, price difference, and refresh state
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section
+        class="section section--band section--coral decision-workbench"
+        aria-labelledby="decision-title"
+      >
+        <div class="section__inner">
+          <div class="section-head">
+            <h2 id="decision-title">Less “did you vote?” More “can I book it?” 😌</h2>
+            <p>
+              Individual choices stay private, but the group’s direction doesn’t. See who needs a
+              nudge and what still needs sorting, from a signed dealbreaker to a stale price. Then
+              make the call.
+            </p>
+          </div>
+          <div
+            class="annotated-slot"
+            role="group"
+            aria-label="Annotated product screenshot placeholder for the organizer decision workbench"
+          >
+            <figure
+              class="screenshot-slot screenshot-slot--annotated"
+              role="img"
+              aria-label="Product screenshot placeholder for the organizer decision workbench"
+            >
+              <figcaption class="slot-label">
+                <span>Product screenshot slot</span>
+                Organizer decision workbench
+              </figcaption>
+            </figure>
+            <span class="annotation annotation--one">Group preference</span>
+            <span class="annotation annotation--two">Waiting on</span>
+            <span class="annotation annotation--three">Signed note + dealbreaker</span>
+            <span class="annotation annotation--four">Price refresh warning</span>
+            <span class="annotation annotation--five">Stop status</span>
+          </div>
+          <blockquote>The group gets a vote. You keep the final call.</blockquote>
+        </div>
+      </section>
+
+      <section class="section closing" id="start" aria-labelledby="closing-title">
+        <div class="closing__copy">
+          <h2 id="closing-title">Every stop, settled. ✈️</h2>
+          <p>
+            Choose the stay for each stop, then share one clean itinerary with the dates and Airbnb
+            links. The group gets the plan and one place to find it again.
+          </p>
+        </div>
+        <figure
+          class="screenshot-slot screenshot-slot--closing"
+          role="img"
+          aria-label="Product screenshot placeholder for the final shareable itinerary"
+        >
+          <figcaption class="slot-label">
+            <span>Product screenshot slot</span>
+            Resolved trip board with one selected stay per stop and a shareable final itinerary
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+
+    <footer class="statement-footer">
+      <div class="statement-footer__inner">
+        <div class="statement-footer__pitch">
+          <p class="statement-footer__line">
+            The shortlist had its moment.<br>
+            Time to make the trip real.
+          </p>
+          <div class="statement-footer__cta">
+            <span class="statement-footer__pointer" aria-hidden="true">👉</span>
+            <a class="btn btn--large" href="#top">Start a trip</a>
+          </div>
+        </div>
+        <div class="statement-footer__meta">
+          <a class="wordmark" href="#top" aria-label="StayCompare home">
+            <img
+              class="wordmark__logo statement-footer__logo"
+              src="compass.svg"
+              alt=""
+              width="24"
+              height="24"
+            >
+            <span>StayCompare</span>
+          </a>
+          <nav class="statement-footer__links" aria-label="Footer navigation">
+            <a class="nav-link" href="#how-it-works">How it works</a>
+            <a class="nav-link" href="#what-friends-see">What friends see</a>
+            <a class="nav-link" href="privacy.html">Privacy</a>
+            <a class="nav-link" href="terms.html">Terms</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const annotatedSlot = document.querySelector(".annotated-slot");
+      const revealAnnotations = () => annotatedSlot.classList.add("is-visible");
+
+      try {
+        const annotationObserver = new IntersectionObserver(
+          ([entry]) => {
+            if (!entry.isIntersecting) return;
+            revealAnnotations();
+            annotationObserver.disconnect();
+          },
+          { threshold: 0.3 },
+        );
+        annotationObserver.observe(annotatedSlot);
+      } catch {
+        revealAnnotations();
+      }
+    </script>
+  </body>
+</html>
