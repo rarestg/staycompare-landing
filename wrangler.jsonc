@@ -1,0 +1,32 @@
+{
+  "name": "staycompare-landing",
+  "main": "src/gateway.js",
+  "compatibility_date": "2026-08-01",
+
+  // Pinned so a deploy cannot land on the wrong Cloudflare account.
+  "account_id": "5a05c79bb787963884196c1a36b9254e",
+
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "none"
+  },
+
+  // No public workers.dev endpoint: this Worker is only reachable through the
+  // zone route below.
+  "workers_dev": false,
+
+  // This Route takes precedence over the `staycompare.app` Custom Domain, which
+  // still binds the legacy `staycompare` Worker. The wildcard is required: route
+  // matching includes the query string, so `staycompare.app/` alone would miss
+  // `/?utm_source=...`. Rollback is removing this one route.
+  "routes": [
+    {
+      "pattern": "staycompare.app/*",
+      "zone_name": "staycompare.app"
+    }
+  ]
+
+  // No observability block on purpose. This Worker proxies `/auth/*`, so default
+  // invocation logging would persist full OAuth callback URLs (code, state).
+}
