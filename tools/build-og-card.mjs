@@ -40,20 +40,43 @@ await page.evaluate(async () => {
   await document.fonts.ready;
 });
 
-const rendered = await page.evaluate(() => ({
-  scrollWidth: document.documentElement.scrollWidth,
-  scrollHeight: document.documentElement.scrollHeight,
-  missingFaces: [
-    ['600 116px "Plus Jakarta Sans"', "Plus Jakarta Sans 600"],
-    ['800 20px "JetBrains Mono"', "JetBrains Mono 800"],
-  ]
-    .filter(([face]) => !document.fonts.check(face))
-    .map(([, name]) => name),
-}));
-
+// Checked before the CDP session opens: DevTools re-reads the document, and over
+// file:// that read is reported as a failed request even though the page loaded fine.
 if (failedRequests.length > 0) {
   throw new Error(`card resources failed to load:\n  ${failedRequests.join("\n  ")}`);
 }
+
+// Overflow can be clipped by `overflow: hidden` on <body> while the root element
+// still measures a tidy 1200x630, so ask both.
+const rendered = await page.evaluate(() => ({
+  scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+  scrollHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+  missingFaces: [],
+}));
+
+// Ask what actually painted, not what was requested. document.fonts.check() answers
+// true for a face that was never loaded — strip `ital,` from the card's font URL and
+// it still says yes while Chromium quietly slants the roman, which would ship a fake
+// oblique. CSS.getPlatformFontsForNode reports the real font behind the glyphs, so a
+// synthesised oblique shows up as JetBrainsMono-Bold and fails the build.
+const cdp = await page.context().newCDPSession(page);
+await cdp.send("DOM.enable");
+await cdp.send("CSS.enable");
+const { root } = await cdp.send("DOM.getDocument");
+
+for (const [selector, expected, name] of [
+  [".line", "PlusJakartaSans-SemiBold", "Plus Jakarta Sans 600"],
+  [".mark", "JetBrainsMono-Bold", "JetBrains Mono 700"],
+  [".url", "JetBrainsMono-BoldItalic", "JetBrains Mono 700 italic"],
+]) {
+  const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+  if (fonts.length !== 1 || !fonts[0].isCustomFont || fonts[0].postScriptName !== expected) {
+    const actual = fonts.map((font) => font.postScriptName).join(", ") || "none";
+    rendered.missingFaces.push(`${name} (rendered as ${actual})`);
+  }
+}
+
 if (rendered.missingFaces.length > 0) {
   throw new Error(`webfonts did not load: ${rendered.missingFaces.join(", ")}`);
 }
