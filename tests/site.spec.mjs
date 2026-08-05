@@ -574,6 +574,16 @@ test.describe("with motion enabled", () => {
     expect(atLoad.animations, "held chips must have no animation to burn through").toBe(0);
     expect(atLoad.opacities, "held chips must stay invisible").toEqual(["0", "0", "0", "0"]);
 
+    // Long enough to outlast the whole cascade (390ms delay + 720ms flight): the hold
+    // has to be the scroll position, not a timer that would eventually fire anyway.
+    await page.waitForTimeout(1200);
+    expect(
+      await page
+        .locator(".source-slip, .board-stamp")
+        .evaluateAll((chips) => chips.flatMap((chip) => chip.getAnimations()).length),
+      "the entrance must wait for scroll, not for the clock",
+    ).toBe(0);
+
     await page.locator(".board-stamp").scrollIntoViewIfNeeded();
     await expect(page.locator(".hero__proof")).toHaveClass(/is-visible/);
 
