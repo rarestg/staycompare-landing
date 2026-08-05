@@ -40,39 +40,43 @@ await page.evaluate(async () => {
   await document.fonts.ready;
 });
 
-const rendered = await page.evaluate(async () => {
-  const faces = [
-    ['600 106px "Plus Jakarta Sans"', "Plus Jakarta Sans 600"],
-    ['700 40px "JetBrains Mono"', "JetBrains Mono 700"],
-    ['italic 700 30px "JetBrains Mono"', "JetBrains Mono 700 italic"],
-  ];
-  // Load before checking: document.fonts.check() reports a false miss for a face
-  // the page is not currently painting.
-  await Promise.all(faces.map(([face]) => document.fonts.load(face, "Stay")));
-  const missingFaces = faces
-    .filter(([face]) => !document.fonts.check(face))
-    .map(([, name]) => name);
-
-  // check() alone cannot see a face that was never requested: drop `ital,` from
-  // the Google Fonts URL and it still answers true while Chromium quietly slants
-  // the roman. The address is the only italic on the card, so verify a real
-  // italic FontFace actually loaded.
-  const realItalic = [...document.fonts].some(
-    (face) =>
-      face.family === "JetBrains Mono" && face.style === "italic" && face.status === "loaded",
-  );
-  if (!realItalic) missingFaces.push("JetBrains Mono italic (synthesised oblique)");
-
-  return {
-    scrollWidth: document.documentElement.scrollWidth,
-    scrollHeight: document.documentElement.scrollHeight,
-    missingFaces,
-  };
-});
-
+// Checked before the CDP session opens: DevTools re-reads the document, and over
+// file:// that read is reported as a failed request even though the page loaded fine.
 if (failedRequests.length > 0) {
   throw new Error(`card resources failed to load:\n  ${failedRequests.join("\n  ")}`);
 }
+
+// Overflow can be clipped by `overflow: hidden` on <body> while the root element
+// still measures a tidy 1200x630, so ask both.
+const rendered = await page.evaluate(() => ({
+  scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+  scrollHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+  missingFaces: [],
+}));
+
+// Ask what actually painted, not what was requested. document.fonts.check() answers
+// true for a face that was never loaded — strip `ital,` from the card's font URL and
+// it still says yes while Chromium quietly slants the roman, which would ship a fake
+// oblique. CSS.getPlatformFontsForNode reports the real font behind the glyphs, so a
+// synthesised oblique shows up as JetBrainsMono-Bold and fails the build.
+const cdp = await page.context().newCDPSession(page);
+await cdp.send("DOM.enable");
+await cdp.send("CSS.enable");
+const { root } = await cdp.send("DOM.getDocument");
+
+for (const [selector, expected, name] of [
+  [".line", "PlusJakartaSans-SemiBold", "Plus Jakarta Sans 600"],
+  [".mark", "JetBrainsMono-Bold", "JetBrains Mono 700"],
+  [".url", "JetBrainsMono-BoldItalic", "JetBrains Mono 700 italic"],
+]) {
+  const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+  if (fonts.length !== 1 || !fonts[0].isCustomFont || fonts[0].postScriptName !== expected) {
+    const actual = fonts.map((font) => font.postScriptName).join(", ") || "none";
+    rendered.missingFaces.push(`${name} (rendered as ${actual})`);
+  }
+}
+
 if (rendered.missingFaces.length > 0) {
   throw new Error(`webfonts did not load: ${rendered.missingFaces.join(", ")}`);
 }
