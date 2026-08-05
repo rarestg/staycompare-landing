@@ -6,34 +6,36 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,700;1,700&amp;family=Plus+Jakarta+Sans:wght@600&amp;display=swap"
       rel="stylesheet"
     >
     <style>
+      /* Hallmark · macrostructure: Manifesto · tone: editorial-utilitarian · anchor hue: warm amber 95
+       * asset: 1200x630 share card · genre: editorial · enrichment: none (typography only)
+       * pre-emit critique: P5 H5 E5 S4 R5 V4
+       *
+       * Statement on paper, signature bar under a rule. The wordmark rides an ink
+       * chip so it can carry the pear yellow: on cream, --color-accent-deep only
+       * reaches 2.8:1, but on --color-ink the pear clears 11.8:1.
+       */
       :root {
         --color-paper: oklch(97% 0.012 95);
-        --color-paper-2: oklch(94% 0.016 95);
         --color-ink: oklch(20% 0.012 250);
         --color-ink-soft: oklch(38% 0.012 250);
-        --color-rule: oklch(80% 0.024 95);
         --color-rule-strong: oklch(62% 0.028 95);
-        --color-accent: oklch(86% 0.18 95);          /* pear yellow */
-        --color-accent-ink: oklch(20% 0.012 250);
-        --color-accent-deep: oklch(66% 0.16 95);
-        --color-accent-soft: oklch(93% 0.085 95);
-        --color-accent-2: oklch(72% 0.16 235);       /* cyan */
-        --color-accent-2-soft: oklch(93% 0.055 235);
-        --color-accent-3: oklch(76% 0.18 18);        /* coral */
-        --color-accent-3-soft: oklch(94% 0.052 18);
-        --color-mint: oklch(80% 0.16 150);
-        --color-mint-soft: oklch(94% 0.045 150);
-        --color-hatch: oklch(82% 0.035 250);
-        --font-display: "Plus Jakarta Sans", ui-rounded, system-ui, sans-serif;
-        --font-body: "Plus Jakarta Sans", ui-rounded, system-ui, sans-serif;
+        --color-accent: oklch(86% 0.18 95);
+
+        --font-display: "Plus Jakarta Sans", ui-rounded, sans-serif;
         --font-label: "JetBrains Mono", ui-monospace, monospace;
-        --radius-sm: 0.75rem; --radius-card: 1.25rem; --radius-card-lg: 1.75rem; --radius-pill: 999px;
-        --rule-hair: 1px; --rule-medium: 2px; --rule-heavy: 3px;
-        --shadow-button: 0 0.25rem 0 0 var(--color-accent-deep);
+
+        --rule-medium: 2px;
+        --radius-sm: 0.75rem;
+        --radius-pill: 999px;
+
+        --card-gutter: 96px;
+        --card-field: 499px;
+        --headline-size: 106px;
+        --headline-top: 121.5px;
       }
 
       *,
@@ -49,169 +51,97 @@
       }
 
       body {
-        background: var(--color-accent);
-        color: var(--color-accent-ink);
-        font-family: var(--font-body);
-        font-feature-settings: "ss01" on, "cv11" on;
-        display: grid;
-        grid-template-rows: 1fr auto;
-      }
-
-      .field {
-        display: grid;
-        grid-template-rows: auto auto auto;
-        align-content: start;
-        padding: 46px 72px 0;
-      }
-
-      /* ---- top row: name badge + wordmark ---- */
-      .top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 12px 24px 13px;
-        border: var(--rule-medium) solid var(--color-ink);
-        border-radius: var(--radius-pill);
-        background: var(--color-ink);
-        color: var(--color-accent);
-        font-family: var(--font-label);
-        font-size: 20px;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        line-height: 1;
-        text-transform: uppercase;
-      }
-
-      .wordmark {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        font-family: var(--font-label);
-        font-size: 24px;
-        font-weight: 700;
-        letter-spacing: -0.04em;
-        line-height: 1;
-      }
-
-      .wordmark svg {
-        display: block;
-        width: 30px;
-        height: 30px;
-      }
-
-      /* ---- the line ---- */
-      .line {
-        margin: 44px 0 40px;
+        background: var(--color-paper);
+        color: var(--color-ink);
         font-family: var(--font-display);
-        font-size: 116px;
+        font-feature-settings: "ss01" on, "cv11" on;
+        -webkit-font-smoothing: antialiased;
+        display: grid;
+        grid-template-rows: var(--card-field) 1fr;
+      }
+
+      /* ---- the statement ---- */
+      .field { padding: var(--headline-top) var(--card-gutter) 0; }
+
+      .line {
+        margin: 0;
+        font-size: var(--headline-size);
         font-weight: 600;
-        line-height: 1.0;
+        line-height: 1.1;
         letter-spacing: -0.025em;
       }
 
-      /* ---- department pills ---- */
-      .depts {
+      .hl {
+        display: inline-block;
+        padding: 0.022em 0.02em 0.19em;
+        margin-inline: -0.02em;
+        line-height: 0.68;
+        border-radius: var(--radius-sm);
+        background: var(--color-accent);
+        color: var(--color-ink);
+      }
+
+      /* ---- the signature row ----
+         Both ends are inline text with an inline icon, so the wordmark and the
+         address sit on one real baseline rather than two centred boxes. */
+      .foot {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      .dept {
-        flex: none;
-        white-space: nowrap;
-        display: inline-flex;
-        align-items: center;
-        padding: 11px 20px 12px;
-        border: var(--rule-medium) solid var(--color-ink);
-        border-radius: var(--radius-pill);
-        font-family: var(--font-label);
-        font-size: 20px;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        line-height: 1;
-        text-transform: uppercase;
-      }
-
-      .depts__arrow {
-        flex: none;
-        padding-inline: 4px;
-        font-family: var(--font-label);
-        font-size: 25px;
-        font-weight: 700;
-        line-height: 1;
-      }
-
-      .dept--final {
-        background: var(--color-ink);
-        color: var(--color-accent);
-      }
-
-      /* ---- ink band ---- */
-      .band {
-        display: flex;
-        align-items: center;
+        align-items: baseline;
         justify-content: space-between;
         gap: 32px;
-        padding: 0 72px;
-        height: 120px;
+        padding: 22px var(--card-gutter) 0;
+        border-top: var(--rule-medium) solid var(--color-rule-strong);
+      }
+
+      .mark {
+        padding: 15px 26px 17px 20px;
+        border-radius: var(--radius-pill);
         background: var(--color-ink);
+        font-family: var(--font-label);
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        white-space: nowrap;
         color: var(--color-paper);
       }
 
-      .band__line {
-        margin: 0;
-        max-width: 46ch;
-        font-family: var(--font-display);
-        font-size: 27px;
-        font-weight: 600;
-        line-height: 1.2;
-        letter-spacing: -0.02em;
+      .mark svg {
+        display: inline-block;
+        width: 44px;
+        height: 44px;
+        margin-right: 34px;
+        vertical-align: -0.295em;
       }
 
-      .band__url {
-        flex: none;
+      .mark__b { color: var(--color-accent); }
+
+      .url {
         font-family: var(--font-label);
-        font-size: 22px;
+        font-size: 30px;
         font-weight: 700;
-        letter-spacing: -0.02em;
-        color: var(--color-accent);
+        font-style: italic;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+        color: var(--color-ink);
       }
+
+      .url__scheme { color: var(--color-ink-soft); }
     </style>
   </head>
   <body>
     <div class="field">
-      <div class="top">
-        <span class="badge">Head of Airbnbs</span>
-        <span class="wordmark">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>
-          StayCompare
-        </span>
-      </div>
-
       <h1 class="line">
         Every group trip<br>
-        needs a back office
+        needs a <span class="hl">back office</span>
       </h1>
-
-      <div class="depts">
-        <span class="dept">Links filed</span>
-        <span class="dept">Prices pulled</span>
-        <span class="dept">Stops sorted</span>
-        <span class="dept">Votes counted</span>
-        <span class="depts__arrow" aria-hidden="true">→</span>
-        <span class="dept dept--final">Your call</span>
-      </div>
     </div>
 
-    <div class="band">
-      <p class="band__line">Jokes stay in the group chat. The trip gets decided here.</p>
-      <span class="band__url">staycompare.app</span>
+    <div class="foot">
+      <span class="mark">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg><span>Stay</span><span class="mark__b">Compare</span>
+      </span>
+
+      <span class="url"><span class="url__scheme">https://</span>staycompare.app</span>
     </div>
   </body>
 </html>

@@ -40,16 +40,35 @@ await page.evaluate(async () => {
   await document.fonts.ready;
 });
 
-const rendered = await page.evaluate(() => ({
-  scrollWidth: document.documentElement.scrollWidth,
-  scrollHeight: document.documentElement.scrollHeight,
-  missingFaces: [
-    ['600 116px "Plus Jakarta Sans"', "Plus Jakarta Sans 600"],
-    ['800 20px "JetBrains Mono"', "JetBrains Mono 800"],
-  ]
+const rendered = await page.evaluate(async () => {
+  const faces = [
+    ['600 106px "Plus Jakarta Sans"', "Plus Jakarta Sans 600"],
+    ['700 40px "JetBrains Mono"', "JetBrains Mono 700"],
+    ['italic 700 30px "JetBrains Mono"', "JetBrains Mono 700 italic"],
+  ];
+  // Load before checking: document.fonts.check() reports a false miss for a face
+  // the page is not currently painting.
+  await Promise.all(faces.map(([face]) => document.fonts.load(face, "Stay")));
+  const missingFaces = faces
     .filter(([face]) => !document.fonts.check(face))
-    .map(([, name]) => name),
-}));
+    .map(([, name]) => name);
+
+  // check() alone cannot see a face that was never requested: drop `ital,` from
+  // the Google Fonts URL and it still answers true while Chromium quietly slants
+  // the roman. The address is the only italic on the card, so verify a real
+  // italic FontFace actually loaded.
+  const realItalic = [...document.fonts].some(
+    (face) =>
+      face.family === "JetBrains Mono" && face.style === "italic" && face.status === "loaded",
+  );
+  if (!realItalic) missingFaces.push("JetBrains Mono italic (synthesised oblique)");
+
+  return {
+    scrollWidth: document.documentElement.scrollWidth,
+    scrollHeight: document.documentElement.scrollHeight,
+    missingFaces,
+  };
+});
 
 if (failedRequests.length > 0) {
   throw new Error(`card resources failed to load:\n  ${failedRequests.join("\n  ")}`);
