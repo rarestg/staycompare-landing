@@ -9,9 +9,9 @@
 // fix a hostname the apex never serves; a 10-line Worker on its own route does
 // not touch the apex at all.
 //
-// Rollback: remove the `www.staycompare.app/*` route below and redeploy (or
-// delete the Worker). Leaving the DNS record without this route would serve a
-// Cloudflare error, so remove the record too.
+// Rollback: delete the `www.staycompare.app` Custom Domain, which removes the
+// DNS record with it, and drop the route from `wrangler.www.jsonc` so the next
+// deploy does not recreate it.
 
 export default {
   fetch(request) {

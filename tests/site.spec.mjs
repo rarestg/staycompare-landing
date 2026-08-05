@@ -486,15 +486,35 @@ test.describe("with motion enabled", () => {
       await page.goto(localPageUrl("index.html"), { waitUntil: "load" });
       await settlePage(page);
 
-      // Sampled across the whole dock-slip flight, not just its resting frame:
+      // Watched across the whole dock-slip flight, not just its resting frame:
       // the entrance animates a transform, so a chip can cross the board on its
-      // way in without ever overlapping it at rest.
+      // way in without ever overlapping it at rest. Settling the page can let
+      // the animation finish first, so the animations are restarted from zero
+      // here and sampled until every one of them reports finished.
       const worst = await page.evaluate(async () => {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          throw new Error("this check needs motion enabled");
+        }
+
         const slot = document.querySelector(".screenshot-slot--hero");
         const chips = [...document.querySelectorAll(".source-slip, .board-stamp")];
-        let overlap = { area: 0, label: "" };
+        const animations = chips.flatMap((chip) => chip.getAnimations());
 
-        for (let frame = 0; frame < 100; frame += 1) {
+        if (animations.length !== chips.length) {
+          throw new Error(
+            `expected one dock-slip animation per chip, got ${animations.length} for ${chips.length}`,
+          );
+        }
+
+        for (const animation of animations) {
+          animation.cancel();
+          animation.play();
+        }
+
+        let overlap = { area: 0, label: "" };
+        let settled = false;
+
+        while (!settled) {
           const board = slot.getBoundingClientRect();
 
           for (const chip of chips) {
@@ -505,6 +525,7 @@ test.describe("with motion enabled", () => {
             if (area > overlap.area) overlap = { area, label: chip.textContent.trim() };
           }
 
+          settled = animations.every((animation) => animation.playState === "finished");
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
 

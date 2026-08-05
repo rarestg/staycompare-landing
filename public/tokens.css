@@ -27,12 +27,11 @@
   --color-slot-label: oklch(28% 0.025 250);
 
   /* No bold-only face in the fallback chain: `Arial Rounded MT Bold` ships in one
-     weight, so losing the webfont used to flatten every weight to bold.
-     The emoji families sit ahead of `system-ui` on purpose — the headings carry
-     emoji, and on Linux `system-ui` can resolve through a monochrome symbol font
-     and serve them as outlines. */
-  --font-display: "Plus Jakarta Sans", ui-rounded, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif;
-  --font-body: "Plus Jakarta Sans", ui-rounded, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif;
+     weight, so losing the webfont used to flatten every weight to bold. Ends at
+     the generic on purpose — `system-ui` can resolve through a monochrome symbol
+     font on Linux and serve the headings' emoji as outlines. */
+  --font-display: "Plus Jakarta Sans", ui-rounded, sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-rounded, sans-serif;
   --font-label: "JetBrains Mono", ui-monospace, monospace;
 
   --text-xs: 0.75rem;
