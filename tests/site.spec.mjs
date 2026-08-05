@@ -485,6 +485,10 @@ test.describe("with motion enabled", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(localPageUrl("index.html"), { waitUntil: "load" });
       await settlePage(page);
+      // Stacked, the entrance is held until the chips scroll in, so there is nothing
+      // to sample until the observer has fired.
+      await page.locator(".board-stamp").scrollIntoViewIfNeeded();
+      await expect(page.locator(".hero__proof")).toHaveClass(/is-visible/);
 
       // Watched across the whole dock-slip flight, not just its resting frame:
       // the entrance animates a transform, so a chip can cross the board on its
@@ -538,6 +542,80 @@ test.describe("with motion enabled", () => {
       ).toBe(0);
     });
   }
+
+  test("hero chips wait to be scrolled into view at 390px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(localPageUrl("index.html"), { waitUntil: "load" });
+    await settlePage(page);
+
+    const atLoad = await page.evaluate(() => {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        throw new Error("this check needs motion enabled");
+      }
+
+      const chips = [...document.querySelectorAll(".source-slip, .board-stamp")];
+
+      return {
+        animations: chips.flatMap((chip) => chip.getAnimations()).length,
+        count: chips.length,
+        opacities: chips.map((chip) => getComputedStyle(chip).opacity),
+        revealed: document.querySelector(".hero__proof").classList.contains("is-visible"),
+        stampTop: document.querySelector(".board-stamp").getBoundingClientRect().top,
+        viewportHeight: window.innerHeight,
+      };
+    });
+
+    expect(atLoad.count, "the hero must carry four chips").toBe(4);
+    expect(
+      atLoad.stampTop,
+      "the chips must start below the fold or this check proves nothing",
+    ).toBeGreaterThan(atLoad.viewportHeight);
+    expect(atLoad.revealed, "the hero proof must not be revealed at load").toBe(false);
+    expect(atLoad.animations, "held chips must have no animation to burn through").toBe(0);
+    expect(atLoad.opacities, "held chips must stay invisible").toEqual(["0", "0", "0", "0"]);
+
+    // Long enough to outlast the whole cascade (390ms delay + 720ms flight): the hold
+    // has to be the scroll position, not a timer that would eventually fire anyway.
+    await page.waitForTimeout(1200);
+    expect(
+      await page
+        .locator(".source-slip, .board-stamp")
+        .evaluateAll((chips) => chips.flatMap((chip) => chip.getAnimations()).length),
+      "the entrance must wait for scroll, not for the clock",
+    ).toBe(0);
+
+    await page.locator(".board-stamp").scrollIntoViewIfNeeded();
+    await expect(page.locator(".hero__proof")).toHaveClass(/is-visible/);
+
+    const afterScroll = await page.evaluate(async () => {
+      const chips = [...document.querySelectorAll(".source-slip, .board-stamp")];
+      const names = chips.map((chip) =>
+        chip.getAnimations().map((animation) => animation.animationName).join("+"),
+      );
+      let opacities = [];
+
+      for (let frame = 0; frame < 180; frame += 1) {
+        opacities = chips.map((chip) => getComputedStyle(chip).opacity);
+        if (opacities.every((opacity) => opacity === "1")) break;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      return { names, opacities };
+    });
+
+    expect(afterScroll.names, "each chip must run exactly one dock-slip on reveal").toEqual([
+      "dock-slip",
+      "dock-slip",
+      "dock-slip",
+      "dock-slip",
+    ]);
+    expect(afterScroll.opacities, "every chip must land fully visible").toEqual([
+      "1",
+      "1",
+      "1",
+      "1",
+    ]);
+  });
 });
 
 test("reduced motion stays within the 120ms micro-duration", async ({ page }) => {
@@ -614,6 +692,33 @@ test("reduced motion stays within the 120ms micro-duration", async ({ page }) =>
     property: "none",
     transition: "none",
   });
+});
+
+test("reduced motion shows the hero chips without scrolling at 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(localPageUrl("index.html"), { waitUntil: "load" });
+  await settlePage(page);
+
+  const chips = await page.evaluate(() => {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      throw new Error("this check needs reduced motion");
+    }
+
+    return [...document.querySelectorAll(".source-slip, .board-stamp")].map((chip) => {
+      const style = getComputedStyle(chip);
+      return { animationName: style.animationName, label: chip.textContent.trim(), opacity: style.opacity };
+    });
+  });
+
+  expect(chips.length, "the hero must carry four chips").toBe(4);
+  expect(
+    chips.filter(({ opacity }) => opacity !== "1"),
+    "the scroll gate must never hide a chip from a reduced-motion reader",
+  ).toEqual([]);
+  expect(
+    chips.filter(({ animationName }) => animationName !== "none"),
+    "reduced motion must leave the hero chips at rest",
+  ).toEqual([]);
 });
 
 test("deterministic CSS source contracts", async () => {

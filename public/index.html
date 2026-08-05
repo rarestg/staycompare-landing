@@ -400,22 +400,33 @@
       </div>
     </footer>
     <script>
-      const annotatedSlot = document.querySelector(".annotated-slot");
-      const revealAnnotations = () => annotatedSlot.classList.add("is-visible");
+      const revealOnScroll = (target, reveal) => {
+        try {
+          const observer = new IntersectionObserver(
+            ([entry]) => {
+              if (!entry.isIntersecting) return;
+              reveal();
+              observer.disconnect();
+            },
+            { threshold: 0.3 },
+          );
+          observer.observe(target);
+        } catch {
+          reveal();
+        }
+      };
 
-      try {
-        const annotationObserver = new IntersectionObserver(
-          ([entry]) => {
-            if (!entry.isIntersecting) return;
-            revealAnnotations();
-            annotationObserver.disconnect();
-          },
-          { threshold: 0.3 },
-        );
-        annotationObserver.observe(annotatedSlot);
-      } catch {
-        revealAnnotations();
-      }
+      const annotatedSlot = document.querySelector(".annotated-slot");
+      revealOnScroll(annotatedSlot, () => annotatedSlot.classList.add("is-visible"));
+
+      // Under 30rem the hero chips stack below the board and start off-screen. Watching
+      // the last chip means the bottom row has begun entering when the cascade starts,
+      // so it plays where it can be seen. Docked (30rem up) they are on screen at load
+      // and the CSS ignores this class.
+      const heroProof = document.querySelector(".hero__proof");
+      revealOnScroll(document.querySelector(".board-stamp"), () =>
+        heroProof.classList.add("is-visible"),
+      );
     </script>
   </body>
 </html>
