@@ -1,6 +1,8 @@
 {
   "private": true,
   "scripts": {
+    "build:icons": "node tools/build-icons.mjs",
+    "build:og": "node tools/build-og-card.mjs",
     "test": "playwright test"
   },
   "devDependencies": {

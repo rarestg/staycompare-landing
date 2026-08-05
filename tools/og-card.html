@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>StayCompare — Every group trip needs a back office</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    >
+    <style>
+      :root {
+        --color-paper: oklch(97% 0.012 95);
+        --color-paper-2: oklch(94% 0.016 95);
+        --color-ink: oklch(20% 0.012 250);
+        --color-ink-soft: oklch(38% 0.012 250);
+        --color-rule: oklch(80% 0.024 95);
+        --color-rule-strong: oklch(62% 0.028 95);
+        --color-accent: oklch(86% 0.18 95);          /* pear yellow */
+        --color-accent-ink: oklch(20% 0.012 250);
+        --color-accent-deep: oklch(66% 0.16 95);
+        --color-accent-soft: oklch(93% 0.085 95);
+        --color-accent-2: oklch(72% 0.16 235);       /* cyan */
+        --color-accent-2-soft: oklch(93% 0.055 235);
+        --color-accent-3: oklch(76% 0.18 18);        /* coral */
+        --color-accent-3-soft: oklch(94% 0.052 18);
+        --color-mint: oklch(80% 0.16 150);
+        --color-mint-soft: oklch(94% 0.045 150);
+        --color-hatch: oklch(82% 0.035 250);
+        --font-display: "Plus Jakarta Sans", ui-rounded, system-ui, sans-serif;
+        --font-body: "Plus Jakarta Sans", ui-rounded, system-ui, sans-serif;
+        --font-label: "JetBrains Mono", ui-monospace, monospace;
+        --radius-sm: 0.75rem; --radius-card: 1.25rem; --radius-card-lg: 1.75rem; --radius-pill: 999px;
+        --rule-hair: 1px; --rule-medium: 2px; --rule-heavy: 3px;
+        --shadow-button: 0 0.25rem 0 0 var(--color-accent-deep);
+      }
+
+      *,
+      *::before,
+      *::after { box-sizing: border-box; }
+
+      html, body {
+        width: 1200px;
+        height: 630px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      body {
+        background: var(--color-accent);
+        color: var(--color-accent-ink);
+        font-family: var(--font-body);
+        font-feature-settings: "ss01" on, "cv11" on;
+        display: grid;
+        grid-template-rows: 1fr auto;
+      }
+
+      .field {
+        display: grid;
+        grid-template-rows: auto auto auto;
+        align-content: start;
+        padding: 46px 72px 0;
+      }
+
+      /* ---- top row: name badge + wordmark ---- */
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 12px 24px 13px;
+        border: var(--rule-medium) solid var(--color-ink);
+        border-radius: var(--radius-pill);
+        background: var(--color-ink);
+        color: var(--color-accent);
+        font-family: var(--font-label);
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+
+      .wordmark {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-label);
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+
+      .wordmark svg {
+        display: block;
+        width: 30px;
+        height: 30px;
+      }
+
+      /* ---- the line ---- */
+      .line {
+        margin: 44px 0 40px;
+        font-family: var(--font-display);
+        font-size: 116px;
+        font-weight: 600;
+        line-height: 1.0;
+        letter-spacing: -0.025em;
+      }
+
+      /* ---- department pills ---- */
+      .depts {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .dept {
+        flex: none;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        padding: 11px 20px 12px;
+        border: var(--rule-medium) solid var(--color-ink);
+        border-radius: var(--radius-pill);
+        font-family: var(--font-label);
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+
+      .depts__arrow {
+        flex: none;
+        padding-inline: 4px;
+        font-family: var(--font-label);
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .dept--final {
+        background: var(--color-ink);
+        color: var(--color-accent);
+      }
+
+      /* ---- ink band ---- */
+      .band {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        padding: 0 72px;
+        height: 120px;
+        background: var(--color-ink);
+        color: var(--color-paper);
+      }
+
+      .band__line {
+        margin: 0;
+        max-width: 46ch;
+        font-family: var(--font-display);
+        font-size: 27px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .band__url {
+        flex: none;
+        font-family: var(--font-label);
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--color-accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="field">
+      <div class="top">
+        <span class="badge">Head of Airbnbs</span>
+        <span class="wordmark">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>
+          StayCompare
+        </span>
+      </div>
+
+      <h1 class="line">
+        Every group trip<br>
+        needs a back office
+      </h1>
+
+      <div class="depts">
+        <span class="dept">Links filed</span>
+        <span class="dept">Prices pulled</span>
+        <span class="dept">Stops sorted</span>
+        <span class="dept">Votes counted</span>
+        <span class="depts__arrow" aria-hidden="true">→</span>
+        <span class="dept dept--final">Your call</span>
+      </div>
+    </div>
+
+    <div class="band">
+      <p class="band__line">Jokes stay in the group chat. The trip gets decided here.</p>
+      <span class="band__url">staycompare.app</span>
+    </div>
+  </body>
+</html>
