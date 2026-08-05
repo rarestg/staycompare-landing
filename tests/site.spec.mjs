@@ -31,6 +31,9 @@ const RESPONSIVE_WIDTHS = [
   320,
   375,
   414,
+  479,
+  480,
+  481,
   639,
   640,
   641,
@@ -407,6 +410,113 @@ test("landing hero fits the 1280x800 first viewport", async ({ page }) => {
   expect(layout.paddingBottom, "hero bottom padding must anchor it to the next section").toBeGreaterThanOrEqual(
     layout.paddingTop * 1.3,
   );
+});
+
+test("hero headline stays within four lines on wide viewports", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto(localPageUrl("index.html"), { waitUntil: "load" });
+  await settlePage(page);
+
+  const headline = await page.evaluate(() => {
+    const h1 = document.querySelector(".hero h1");
+    const range = document.createRange();
+    range.selectNodeContents(h1);
+    const tops = [];
+
+    for (const rect of range.getClientRects()) {
+      if (rect.width === 0 || rect.height === 0) continue;
+      if (!tops.some((top) => Math.abs(top - rect.top) < 2)) tops.push(rect.top);
+    }
+
+    return {
+      lineCount: tops.length,
+      overflows: h1.getBoundingClientRect().width > h1.parentElement.getBoundingClientRect().width,
+      text: h1.textContent.trim(),
+    };
+  });
+
+  expect(
+    headline.lineCount,
+    `hero headline "${headline.text}" must not stack past four lines`,
+  ).toBeLessThanOrEqual(4);
+  expect(headline.overflows, "hero headline must stay inside its column").toBe(false);
+});
+
+test("decision slot spans the content column", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(localPageUrl("index.html"), { waitUntil: "load" });
+  await settlePage(page);
+
+  const edges = await page.evaluate(() => {
+    const section = document.querySelector(".decision-workbench .section__inner");
+    const style = getComputedStyle(section);
+    const box = section.getBoundingClientRect();
+
+    return {
+      columnLeft: box.left + Number.parseFloat(style.paddingLeft),
+      columnRight: box.right - Number.parseFloat(style.paddingRight),
+      heading: document.querySelector(".decision-workbench .section-head h2").getBoundingClientRect()
+        .left,
+      slot: (({ left, right }) => ({ left, right }))(
+        document.querySelector(".screenshot-slot--annotated").getBoundingClientRect(),
+      ),
+    };
+  });
+
+  expect(edges.slot.left, "decision slot must start at the heading edge").toBeCloseTo(
+    edges.heading,
+    1,
+  );
+  expect(edges.slot.left, "decision slot must start at the content column").toBeCloseTo(
+    edges.columnLeft,
+    1,
+  );
+  expect(edges.slot.right, "decision slot must end at the content column").toBeCloseTo(
+    edges.columnRight,
+    1,
+  );
+});
+
+test.describe("with motion enabled", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  for (const width of [390, 479]) {
+    test(`hero slips never cover the board at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(localPageUrl("index.html"), { waitUntil: "load" });
+      await settlePage(page);
+
+      // Sampled across the whole dock-slip flight, not just its resting frame:
+      // the entrance animates a transform, so a chip can cross the board on its
+      // way in without ever overlapping it at rest.
+      const worst = await page.evaluate(async () => {
+        const slot = document.querySelector(".screenshot-slot--hero");
+        const chips = [...document.querySelectorAll(".source-slip, .board-stamp")];
+        let overlap = { area: 0, label: "" };
+
+        for (let frame = 0; frame < 100; frame += 1) {
+          const board = slot.getBoundingClientRect();
+
+          for (const chip of chips) {
+            const box = chip.getBoundingClientRect();
+            const area =
+              Math.max(0, Math.min(box.right, board.right) - Math.max(box.left, board.left)) *
+              Math.max(0, Math.min(box.bottom, board.bottom) - Math.max(box.top, board.top));
+            if (area > overlap.area) overlap = { area, label: chip.textContent.trim() };
+          }
+
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+
+        return overlap;
+      });
+
+      expect(
+        Math.round(worst.area),
+        `"${worst.label}" must not cover the screenshot slot at ${width}px`,
+      ).toBe(0);
+    });
+  }
 });
 
 test("reduced motion stays within the 120ms micro-duration", async ({ page }) => {
