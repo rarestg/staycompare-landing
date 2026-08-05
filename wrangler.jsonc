@@ -25,8 +25,10 @@
       "pattern": "staycompare.app/*",
       "zone_name": "staycompare.app"
     }
-  ]
+  ],
 
-  // No observability block on purpose. This Worker proxies `/auth/*`, so default
-  // invocation logging would persist full OAuth callback URLs (code, state).
+  // Disabled explicitly, not merely omitted: Workers Logs can default to on for
+  // newly created Workers. This Worker proxies `/auth/*`, so invocation logging
+  // would persist full OAuth callback URLs (code, state).
+  "observability": { "enabled": false }
 }
