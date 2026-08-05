@@ -1,0 +1,24 @@
+{
+  "name": "staycompare-www",
+  "main": "src/www-redirect.js",
+  "compatibility_date": "2026-08-01",
+
+  // Pinned so a deploy cannot land on the wrong Cloudflare account.
+  "account_id": "5a05c79bb787963884196c1a36b9254e",
+
+  // No public workers.dev endpoint: this Worker is only reachable through the
+  // zone route below.
+  "workers_dev": false,
+
+  // Deployed separately from the landing Worker:
+  //   npx wrangler deploy -c wrangler.www.jsonc
+  //
+  // No `assets` block on purpose — this Worker only redirects, and an assets
+  // binding would serve ./public on www before the Worker ever ran.
+  "routes": [
+    {
+      "pattern": "www.staycompare.app/*",
+      "zone_name": "staycompare.app"
+    }
+  ]
+}
