@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const ROOT_DIR = fileURLToPath(new URL("../", import.meta.url));
+const ROOT_DIR = fileURLToPath(new URL("../public/", import.meta.url));
 const PAGES = [
   {
     name: "landing",

@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /api/
+Disallow: /auth/
+Disallow: /lists
+Disallow: /list/
+
+Sitemap: https://staycompare.app/sitemap.xml
