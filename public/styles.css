@@ -983,6 +983,18 @@ blockquote {
   }
 }
 
+/* Stacked below the board, the chips are below the fold at load: the entrance would
+   be over before it was ever seen. Hold it — the base rule already keeps them at
+   opacity 0 — until the observer marks the hero proof, the way the annotations wait.
+   Suppressing only the name keeps this clear of the reduced-motion block, which wants
+   no animation and full opacity regardless of scroll. */
+@media (width < 30rem) {
+  .has-js .hero__proof:not(.is-visible) .source-slip,
+  .has-js .hero__proof:not(.is-visible) .board-stamp {
+    animation-name: none;
+  }
+}
+
 @media (min-width: 30rem) {
   .hero__proof {
     display: block;
