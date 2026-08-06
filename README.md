@@ -12,18 +12,23 @@ npm run build:icons           # favicon.ico + PNG icons from public/icon.svg
 
 ## Topology
 
-Three Workers answer for this zone, and which one wins on the apex is the whole design:
+Two Workers and one zone rule answer for this zone, and which one wins on the apex is
+the whole design:
 
-| Binding | Hostname | Worker | Config |
+| Binding | Hostname | Serves | Config |
 | --- | --- | --- | --- |
 | Worker **Route** | `staycompare.app/*` | `staycompare-landing` (this repo) | `wrangler.jsonc` |
 | Worker **Custom Domain** | `staycompare.app` | `staycompare` (the legacy app) | not in this repo |
-| Worker **Custom Domain** | `www.staycompare.app` | `staycompare-www` (this repo) | `wrangler.www.jsonc` |
+| Zone **Single Redirect rule** | `www.staycompare.app` | 301 to the apex, path and query preserved | zone dashboard/API ("www to apex"), not in this repo |
 
 The apex DNS is a proxied dummy record, `AAAA staycompare.app -> 100::`. There is no
 origin server; it exists only so Cloudflare terminates the request and the Route above
-can match. `www` has no hand-made record: its Custom Domain provisions the proxied
-record and the certificate itself, and removing the Custom Domain takes them away again.
+can match. `www` has a hand-made proxied `CNAME www -> staycompare.app` for the same
+reason: the redirect rule only fires on requests Cloudflare terminates, so deleting
+that record silently breaks www. (Until 2026-08-06 www was a separate
+`staycompare-www` Worker on a Custom Domain; the zone rule replaced it once the API
+token gained the Dynamic URL Redirects permission. Redirect rules run before Workers,
+which is why the swap could be verified before the old Worker was deleted.)
 
 **A Route takes precedence over a Custom Domain on the same hostname.** That is how
 this landing took over `staycompare.app` without touching the legacy Worker: the
@@ -41,8 +46,9 @@ string, so `staycompare.app/` alone would miss `/?utm_source=...`.
 for paths that do not match an asset. Two consequences worth knowing before editing:
 
 - A hostname check inside `gateway.js` cannot redirect `/`, `/styles.css` or `/privacy`,
-  because the Worker never sees them. That is why the www redirect is a separate Worker
-  (`src/www-redirect.js`) with no assets binding, rather than a branch in the gateway.
+  because the Worker never sees them. That is why the www redirect lives outside this
+  Worker entirely — today as a zone Single Redirect rule, previously as a separate
+  Worker.
 - Making the gateway run first (`run_worker_first`) would route every apex asset request
   through the Worker. Don't reach for it without a reason that outweighs that.
 
@@ -58,10 +64,10 @@ Two things to know:
 - **Also remove the route from `wrangler.jsonc`.** Wrangler config is the source of
   truth for routes, so a route deleted by hand is recreated by the next
   `wrangler deploy` that still lists it.
-- Rolling back the landing does not touch `staycompare-www`, which will keep 301-ing to
-  an apex the landing no longer serves. That is usually fine — the legacy app answers
-  there — but if www should go too, delete its Custom Domain and drop it from
-  `wrangler.www.jsonc`.
+- Rolling back the landing does not touch the www redirect rule, which will keep
+  301-ing to an apex the landing no longer serves. That is usually fine — the legacy
+  app answers there — but if www should go too, delete the "www to apex" Single
+  Redirect rule and the `CNAME www` record in the zone.
 
 ## The gateway allowlist
 
@@ -89,17 +95,15 @@ There is deliberately no `observability` block in `wrangler.jsonc`: this Worker 
 
 ## Deploying
 
-Both Workers are pinned to the account in their config, so a deploy cannot land on the
-wrong one. Deploy the landing first and smoke-test it, then provision `www`, so a failure
-in one is not diagnosed through the other.
+This repository deploys exactly one Worker. `wrangler.jsonc` pins the account, so a
+deploy cannot land on the wrong one.
 
 ```bash
 export CLOUDFLARE_API_TOKEN="$(cat ~/.staycompare-cf-token)"
 export CLOUDFLARE_ACCOUNT_ID=5a05c79bb787963884196c1a36b9254e
 
-env -u CLOUDFLARE_API_BASE_URL npx wrangler whoami          # must be the Ambelitpoola account
-env -u CLOUDFLARE_API_BASE_URL npx wrangler deploy                              # landing
-env -u CLOUDFLARE_API_BASE_URL npx wrangler deploy -c wrangler.www.jsonc        # www redirect
+env -u CLOUDFLARE_API_BASE_URL npx wrangler whoami   # must be the Ambelitpoola account
+env -u CLOUDFLARE_API_BASE_URL npx wrangler deploy   # landing
 ```
 
 `env -u CLOUDFLARE_API_BASE_URL` is not optional on the dev VM. The environment sets that
@@ -108,8 +112,40 @@ every Cloudflare call — including `whoami` — has to unset it. Check `whoami`
 mutation; the account name is the only thing that proves which account you are about to
 change.
 
-The `www` Custom Domain creates its own DNS record on first deploy, which needs a token
-with DNS edit on the zone. Nothing else here writes DNS.
+### www is zone configuration, not a deploy
+
+`www` runs no code. It is two zone objects, both already provisioned, and neither lives
+in this repository:
+
+1. A proxied `CNAME www -> staycompare.app`. The redirect rule only fires on requests
+   Cloudflare terminates, so **deleting this record silently breaks www**. It is
+   hand-made: the Worker that used to own `www` provisioned its own record through a
+   Custom Domain, and deleting that Custom Domain deleted the record with it.
+2. A Single Redirect rule named `www to apex` in the zone's
+   `http_request_dynamic_redirect` phase: on `http.host eq "www.staycompare.app"`,
+   redirect 301 to `concat("https://staycompare.app", http.request.uri.path)` with
+   `preserve_query_string` on.
+
+Both are editable in the dashboard (DNS, and Rules → Redirect Rules), or through the
+API. Recreating the rule from scratch needs a token with **Zone → Dynamic URL Redirects
+→ Edit**; recreating the DNS record needs **Zone → DNS → Edit**:
+
+```bash
+ZONE=$(env -u CLOUDFLARE_API_BASE_URL curl -sS \
+  "https://api.cloudflare.com/client/v4/zones?name=staycompare.app" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result[0].id')
+
+env -u CLOUDFLARE_API_BASE_URL curl -sS -X PUT \
+  "https://api.cloudflare.com/client/v4/zones/$ZONE/rulesets/phases/http_request_dynamic_redirect/entrypoint" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+  --data '{"rules":[{"expression":"http.host eq \"www.staycompare.app\"","description":"www to apex","action":"redirect","action_parameters":{"from_value":{"status_code":301,"target_url":{"expression":"concat(\"https://staycompare.app\", http.request.uri.path)"},"preserve_query_string":true}}}]}'
+```
+
+That `PUT` replaces the whole phase entrypoint, so it drops any other redirect rule in
+the zone. Read the existing ruleset first if there is more than this one rule.
+
+Redirect rules run **before** Workers, which is why the swap away from the old
+`staycompare-www` Worker could be verified while that Worker was still deployed.
 
 ### Smoke checks
 
