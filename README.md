@@ -12,18 +12,23 @@ npm run build:icons           # favicon.ico + PNG icons from public/icon.svg
 
 ## Topology
 
-Three Workers answer for this zone, and which one wins on the apex is the whole design:
+Two Workers and one zone rule answer for this zone, and which one wins on the apex is
+the whole design:
 
-| Binding | Hostname | Worker | Config |
+| Binding | Hostname | Serves | Config |
 | --- | --- | --- | --- |
 | Worker **Route** | `staycompare.app/*` | `staycompare-landing` (this repo) | `wrangler.jsonc` |
 | Worker **Custom Domain** | `staycompare.app` | `staycompare` (the legacy app) | not in this repo |
-| Worker **Custom Domain** | `www.staycompare.app` | `staycompare-www` (this repo) | `wrangler.www.jsonc` |
+| Zone **Single Redirect rule** | `www.staycompare.app` | 301 to the apex, path and query preserved | zone dashboard/API ("www to apex"), not in this repo |
 
 The apex DNS is a proxied dummy record, `AAAA staycompare.app -> 100::`. There is no
 origin server; it exists only so Cloudflare terminates the request and the Route above
-can match. `www` has no hand-made record: its Custom Domain provisions the proxied
-record and the certificate itself, and removing the Custom Domain takes them away again.
+can match. `www` has a hand-made proxied `CNAME www -> staycompare.app` for the same
+reason: the redirect rule only fires on requests Cloudflare terminates, so deleting
+that record silently breaks www. (Until 2026-08-06 www was a separate
+`staycompare-www` Worker on a Custom Domain; the zone rule replaced it once the API
+token gained the Dynamic URL Redirects permission. Redirect rules run before Workers,
+which is why the swap could be verified before the old Worker was deleted.)
 
 **A Route takes precedence over a Custom Domain on the same hostname.** That is how
 this landing took over `staycompare.app` without touching the legacy Worker: the
@@ -41,8 +46,9 @@ string, so `staycompare.app/` alone would miss `/?utm_source=...`.
 for paths that do not match an asset. Two consequences worth knowing before editing:
 
 - A hostname check inside `gateway.js` cannot redirect `/`, `/styles.css` or `/privacy`,
-  because the Worker never sees them. That is why the www redirect is a separate Worker
-  (`src/www-redirect.js`) with no assets binding, rather than a branch in the gateway.
+  because the Worker never sees them. That is why the www redirect lives outside this
+  Worker entirely — today as a zone Single Redirect rule, previously as a separate
+  Worker.
 - Making the gateway run first (`run_worker_first`) would route every apex asset request
   through the Worker. Don't reach for it without a reason that outweighs that.
 
@@ -58,10 +64,10 @@ Two things to know:
 - **Also remove the route from `wrangler.jsonc`.** Wrangler config is the source of
   truth for routes, so a route deleted by hand is recreated by the next
   `wrangler deploy` that still lists it.
-- Rolling back the landing does not touch `staycompare-www`, which will keep 301-ing to
-  an apex the landing no longer serves. That is usually fine — the legacy app answers
-  there — but if www should go too, delete its Custom Domain and drop it from
-  `wrangler.www.jsonc`.
+- Rolling back the landing does not touch the www redirect rule, which will keep
+  301-ing to an apex the landing no longer serves. That is usually fine — the legacy
+  app answers there — but if www should go too, delete the "www to apex" Single
+  Redirect rule and the `CNAME www` record in the zone.
 
 ## The gateway allowlist
 
