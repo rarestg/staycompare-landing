@@ -105,8 +105,10 @@ export CLOUDFLARE_ACCOUNT_ID=5a05c79bb787963884196c1a36b9254e
 
 env -u CLOUDFLARE_API_BASE_URL npx wrangler whoami          # must be the Ambelitpoola account
 env -u CLOUDFLARE_API_BASE_URL npx wrangler deploy                              # landing
-env -u CLOUDFLARE_API_BASE_URL npx wrangler deploy -c wrangler.www.jsonc        # www redirect
 ```
+
+The www redirect deploys nothing: it is a zone Single Redirect rule ("www to apex")
+plus a proxied `CNAME www` record, both managed in the zone, not from this repo.
 
 `env -u CLOUDFLARE_API_BASE_URL` is not optional on the dev VM. The environment sets that
 variable, which points Wrangler at an API base authenticating as a different account, so
